@@ -229,6 +229,7 @@ const norm = n => String(n || "").trim().toLowerCase().replace(/\s+/g," ").repla
 const cleanNick = n => String(n || "").trim().replace(/^(https?:\/\/)?(t\.me\/|telegram\.me\/)/i,"").replace(/^@+/,"").replace(/[^\w.]/g,"");
 const nickOf = x => x?.nick ? "@" + x.nick : "";
 const twins = x => parts().some(p => p.id !== x.id && norm(p.name) === norm(x.name));
+const label = x => x ? (twins(x) && x.nick ? `${x.name} (@${x.nick})` : x.name) : "";
 const defaultSign = x => twins(x) && x.nick ? `${x.name} (@${x.nick})` : x.name;
 function nameProblem(name, nick, exceptId){
   const others = parts().filter(p => p.id !== exceptId);
@@ -421,7 +422,7 @@ V.admin = () => {
   let act = "";
   if (p === "open") act = `<p>Анкети відкриті. Заповнено <b>${n} з ${list.length}</b>.${c.deadline?` Дедлайн: ${esc(fmtDate(c.deadline))}.`:" Дедлайн ще не встановлено."}</p><button class="btn" data-act="close">Закрити анкети зараз</button>`;
   if (p === "closed"){
-    const out = list.filter(x => !filled(x.id)).map(x => esc(x.name));
+    const out = list.filter(x => !filled(x.id)).map(x => esc(label(x)));
     act = `<p>Анкети закрито. У жеребкуванні братимуть участь <b>${n}</b> учасників${out.length?`. Без анкети, тому не в грі: ${out.join(", ")}`:""}.</p>
     <div class="row"><button class="btn" data-act="drawAsk" ${n<3?"disabled":""}>Провести жеребкування</button><button class="btn ghost" data-act="reopen">Відкрити анкети знову</button></div>${n<3?`<p class="sub" style="margin-top:8px">Для жеребкування потрібно щонайменше 3 заповнені анкети.</p>`:""}`;
   }
@@ -438,8 +439,8 @@ V.admin = () => {
       <td><div class="row"><button class="btn ghost small" data-act="copyMsg" data-id="${esc(x.id)}">Повідомлення з PIN</button><button class="btn ghost small" data-act="renameAsk" data-id="${esc(x.id)}">Змінити</button><button class="btn ghost small" data-act="pinAsk" data-id="${esc(x.id)}">Новий PIN</button>${p!=="drawn"?`<button class="btn ghost small" data-act="rmAsk" data-id="${esc(x.id)}">Видалити</button>`:""}</div></td></tr>`;
   }).join("");
   const r = c.rules || {};
-  const opts = list.map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("");
-  const ex = (c.exclusions || []).map(([a,b],i) => person(a) && person(b) ? `<li class="row" style="justify-content:space-between;padding:6px 0">${esc(person(a).name)} і ${esc(person(b).name)} не дарують одне одному <button class="btn ghost small" data-act="rmEx" data-i="${i}">Прибрати</button></li>` : "").join("");
+  const opts = list.map(x => `<option value="${esc(x.id)}">${esc(label(x))}</option>`).join("");
+  const ex = (c.exclusions || []).map(([a,b],i) => person(a) && person(b) ? `<li class="row" style="justify-content:space-between;padding:6px 0">${esc(label(person(a)))} і ${esc(label(person(b)))} не дарують одне одному <button class="btn ghost small" data-act="rmEx" data-i="${i}">Прибрати</button></li>` : "").join("");
   return band("Панель адміністратора", "Керування грою: учасники, дедлайн, жеребкування.", steps) + `<main>${msgBox()}
     <section class="card"><h2>Стан гри</h2>${act}</section>
     <section class="card"><h2>Учасники</h2>
@@ -525,7 +526,7 @@ const A = {
   },
   undrawAsk: () => ask("Скасувати жеребкування?", `<p>Усі пари буде видалено, а анкети знову стануть закритими. Потім можна провести жеребкування заново. Якщо хтось уже бачив свою пару, краще цього не робити.</p>`, "Скасувати пари", () => run(async () => { await store.savePairs(null); await store.saveConfig({...S.config, status:"closed"}); }, "Жеребкування скасовано.")),
   revealAsk: () => ask("Показати всі пари?", `<p>Тоді ти знатимеш, хто твій Санта. Роби це лише в разі потреби, наприклад якщо хтось не прийде і треба знайти заміну.</p>`, "Показати", () => {
-    const rows = Object.entries(S.pairs.map).map(([g,r]) => `<li>${esc(person(g)?.name)} → ${esc(person(r)?.name)}</li>`).join("");
+    const rows = Object.entries(S.pairs.map).map(([g,r]) => `<li>${esc(label(person(g)))} → ${esc(label(person(r)))}</li>`).join("");
     ui.modal = {title:"Пари", body:`<ol>${rows}</ol>`}; render();
   }),
   copyMsg: el => {
