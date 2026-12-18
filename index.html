@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Таємний книжковий Санта</title>
+<meta name="claude:search" content="Застосунок для гри «Таємний книжковий Санта» в книжковому клубі. Учасники обирають своє ім'я, входять за PIN, заповнюють покрокову анкету читача й книжкових побажань, а після жеребкування бачать, кому дарують книжку. Адміністратор керує дедлайном, учасниками й жеребкуванням. Затишний зимовий стиль: ялинково-синя шапка й пастельні книжки із закладками.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4eee7,#1d1924);--card:light-dark(#fffbf6,#29232f);--ink:light-dark(#3a3445,#f1ebe4);--muted:light-dark(#7a7285,#b5abba);--line:light-dark(#e9dfd3,#3d3546);--acc:light-dark(#de6b5b,#f28b7c);--acc-bg:light-dark(#fbe7e2,#43262a);--ok:light-dark(#3f8a5e,#86d3a3);--ok-bg:light-dark(#e5f3ea,#1d3328);--hero:linear-gradient(140deg,#2e5b4f 0%,#2f5f73 52%,#3d5f96 100%);--hero-ink:#fff;--hfont:Comfortaa,"Trebuchet MS",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--hfont);line-height:1.12;margin:0 0 .45em;font-weight:700}
+h1{font-size:clamp(30px,6vw,46px)}h2{font-size:clamp(22px,4vw,29px)}h3{font-size:19px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.demo{background:#f2c14e;color:#2a2105;font-size:14px;padding:8px 16px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}
+.demo button{background:transparent;color:#2a2105;border:1.5px solid #2a2105;border-radius:6px;padding:4px 10px;font-weight:700;min-height:36px}
+.demo button[aria-pressed=true]{background:#2a2105;color:#f2c14e}.demo summary{cursor:pointer;font-weight:700}
+.band{background:var(--hero);color:var(--hero-ink);position:relative;overflow:hidden;border-radius:0 0 32px 32px}
+.band .in{max-width:1080px;margin:auto;padding:30px 20px 34px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;position:relative}
+.band p{margin:0;color:rgba(255,255,255,.86);max-width:60ch;font-weight:600}
+.band svg.art{width:clamp(130px,24vw,220px);height:auto}
+@media(max-width:560px){.band .in{grid-template-columns:1fr}.band svg.art{display:none}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{background:rgba(255,255,255,.16);border-radius:999px;padding:5px 13px;font-size:14px;font-weight:700}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.steps span{border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;background:rgba(255,255,255,.16)}
+.steps span.on{background:#fff;color:#2e5b4f}
+.snow{position:absolute;inset:0;pointer-events:none}
+.snow i{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.6;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(340px)}}
+main{max-width:1080px;margin:auto;padding:28px 20px 48px}
+.hint{color:var(--muted);margin:0 0 20px}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:26px 18px}
+.book{position:relative;border:0;background:none;padding:0 0 16px;text-align:left;transition:transform .15s}
+.book:hover{transform:translateY(-4px)}
+.cover{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:space-between;min-height:160px;padding:18px 14px 16px 26px;background:var(--c);color:#2f2a38;border-radius:6px 14px 14px 6px}
+.cover::before{content:"";position:absolute;left:0;top:0;bottom:0;width:12px;background:var(--d);border-radius:6px 0 0 6px}
+.cover::after{content:"";position:absolute;left:24px;right:14px;top:12px;height:2px;background:rgba(255,255,255,.6);border-radius:2px}
+.cover b{font:700 20px/1.2 var(--hfont);overflow-wrap:anywhere}
+.cover small{font-size:13px;font-weight:700;opacity:.7}
+.nick{display:block;font-style:normal;font-size:13px;font-weight:700;opacity:.75;margin-top:4px;overflow-wrap:anywhere}
+.pages{position:absolute;left:5px;right:3px;bottom:5px;height:18px;background:repeating-linear-gradient(#fffdf8 0 2px,#e4dace 2px 3px);border:3px solid var(--d);border-top:0;border-radius:0 0 10px 6px}
+.ribbon{position:absolute;z-index:2;right:22px;bottom:-4px;width:14px;height:32px;background:#f0a64a;clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)}
+.muted{color:var(--muted)}
+footer{text-align:center;padding:0 20px 40px}
+.link{background:none;border:0;color:var(--muted);text-decoration:underline;min-height:44px;padding:0 8px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;margin-bottom:20px;position:relative}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:999px;padding:10px 22px;font-weight:800;min-height:44px}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.small{min-height:36px;padding:6px 14px;font-size:14px;font-weight:700}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+label.f{display:block;font-weight:800;margin:16px 0 6px}
+.f+small,.sub{display:block;color:var(--muted);font-size:14px;margin:-2px 0 6px}
+input[type=text],input[type=datetime-local],input:not([type]),textarea,select{width:100%;background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;font-size:16px}
+textarea{min-height:84px;resize:vertical}
+.bad{border-color:var(--acc)!important;box-shadow:0 0 0 3px var(--acc-bg)}
+.pin{font-size:32px!important;letter-spacing:.4em;text-align:center;max-width:220px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.opt{border:2px solid var(--line);background:var(--bg);border-radius:16px;padding:14px;text-align:left;min-height:44px}
+.opt b{display:block;font-size:17px}.opt span{font-size:14px;color:var(--muted)}
+.opt[aria-pressed=true]{border-color:var(--acc);background:var(--acc-bg)}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 14px;min-height:40px;font-size:15px;font-weight:600}
+.tag[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tag.static{min-height:0;padding:3px 12px;font-size:14px}
+.bookrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.4fr) auto;gap:8px;margin-bottom:8px}
+.bookrow input.note{grid-column:1/3}
+@media(max-width:560px){.bookrow{grid-template-columns:1fr auto}.bookrow input.note{grid-column:1/2}}
+.x{background:none;border:1.5px solid var(--line);border-radius:12px;width:44px;min-height:44px}
+.msg{border-radius:14px;padding:12px 14px;margin:12px 0;font-weight:600}
+.msg.err{background:var(--acc-bg);color:var(--acc)}
+.msg.ok{background:var(--ok-bg);color:var(--ok)}
+.prog{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px}
+.prog span{border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;background:var(--bg);color:var(--muted);border:1.5px solid var(--line)}
+.prog span.on{background:var(--acc);border-color:var(--acc);color:#fff}.prog span.done{color:var(--ink)}
+.santa{background:var(--hero);color:var(--hero-ink);border-radius:26px;padding:28px;margin-bottom:22px}
+.santa .who{font:700 clamp(34px,7vw,54px)/1.05 var(--hfont);margin:6px 0 16px}
+.santa .label{background:#fffbf6;color:#3a3445;border-radius:14px;padding:12px 18px;display:inline-block;font-weight:800;font-size:19px}
+.santa .note{margin:16px 0 0;opacity:.85;font-weight:600}
+dl.pv{margin:0}dl.pv dt{font-weight:800;margin-top:14px}dl.pv dd{margin:4px 0 0;white-space:pre-wrap}
+dl.pv ol{margin:4px 0 0;padding-left:22px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--muted);font-weight:700}
+.st{font-size:14px;font-weight:700}.st.y{color:var(--ok)}.st.n{color:var(--acc)}
+.mono{font-variant-numeric:tabular-nums;letter-spacing:.15em;font-weight:800}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 16px}
+.modal{position:fixed;inset:0;background:rgba(30,24,36,.5);display:grid;place-items:center;padding:16px;z-index:9}
+.modal .card{max-width:520px;width:100%;margin:0;max-height:90vh;overflow:auto}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--muted);font-size:13px}.stack td:empty{display:none}}
+</style>
+<div id="app"><main><p class="muted">Завантаження…</p></main></div>
+
+<script type="module">
+{
+/* ===== Налаштування =====
+   Щоб дані були спільними для всіх, встав сюди конфіг вебзастосунку Firebase
+   (Firebase Console → Project settings → Your apps → Config). */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCZIPx6RngdZ5EldPWrqT31HkxlXyVrS5Y",
+  authDomain: "podarunky-b36ae.firebaseapp.com",
+  projectId: "podarunky-b36ae",
+  storageBucket: "podarunky-b36ae.firebasestorage.app",
+  messagingSenderId: "376915414379",
+  appId: "1:376915414379:web:8f76cd2a7303f39625d02e"
+};
+// Демо-режим вмикається, якщо адреса сторінки містить #demo або сторінка відкрита не з github.io
+const DEMO = location.hash === "#demo" || !/github\.io$/.test(location.hostname);
+const COLLECTION = "bookSanta";
+
+const GENRES = ["Сучасна проза","Класика","Українська література","Фентезі","Наукова фантастика","Детектив","Трилер","Жахи","Любовний роман","Історичний роман","Пригоди","Поезія","Нонфікшн","Біографії й мемуари","Психологія","Філософія","Історія","Графічні романи й комікси"];
+const COVERS = [["#b5cdb9","#93b39a","green","#fff"],["#efbcb5","#d99d95","red","#fff"],["#c6bde3","#a99dcc","navy","#fff"],["#f0d28f","#ddb566","mustard","#3a2a10"],["#a7cfcd","#84b4b1","olive","#26301a"],["#f2c0a2","#e0a07e","burgundy","#fff"],["#b8c8e6","#96abd6","kraft","#3a2a18"],["#d6b6cc","#bf96b2","brown","#fff"]];
+const LANGS = {uk:"Українською",en:"Англійською",any:"Будь-якою мовою"};
+const FLEX = {only:["Тільки зі списку","Хочу саме одну з цих книжок"],mix:["Зі списку або щось у моєму смаку","Мене порадує і те, і те"],free:["Список — лише орієнтир","Сюрприз вітається"]};
+const RULES_NOTE = "Загорни подарунок і підпиши тільки ім'ям отримувача, без свого.\nКоли прийдеш у книгарню, поклади пакунок у спільну коробку непомітно, щоб ніхто не побачив, який він, і не здогадався, від кого.";
+const STEPS = ["Ти як читач","Твої побажання","Щоб Санта не схибив"];
+
+/* ===== Допоміжне ===== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rnd = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
+const uid = () => Date.now().toString(36) + rnd(1e6).toString(36);
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const genPin = taken => { let p; do { p = String(1000 + rnd(9000)); } while (taken.includes(p)); return p; };
+const fmtDate = s => s ? new Date(s).toLocaleString("uk-UA", {weekday:"short", day:"numeric", month:"long", hour:"2-digit", minute:"2-digit"}) : "";
+const ls = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }, del(k){ try { localStorage.removeItem(k); } catch {} } };
+function left(s){ const ms = new Date(s) - Date.now(); if (ms <= 0) return ""; const d = Math.floor(ms/864e5), h = Math.floor(ms%864e5/36e5), m = Math.floor(ms%36e5/6e4); return d ? `${d} дн ${h} год` : h ? `${h} год ${m} хв` : `${m} хв`; }
+
+/* ===== Сховище: демо (localStorage) або Firebase ===== */
+const DEMO_KEY = "bookSanta.demo.v6";
+let memDemo = null;
+function demoSeed(scenario){
+  const names = [["Артем","artem_reads"],["Варвара","varvara_knits"],["Олена","olena_k"],["Марко","marko_sf"],["Ірина","iryna.books"],["Тарас","taras_detective"],["Олена","olena_m"],["Богдан",""]];
+  const participants = names.map(([name,nick],i) => ({id:"d"+i, name, nick, pin:String(1111*((i%9)+1)).slice(0,4)}));
+  const P = id => id === "Олена М" ? "d6" : participants.find(p => p.name === id).id;
+  const pr = (signName, good, genres, loved, books, flex, owned, stop, lang="uk", extra="") => ({submitted:true, signName, good, genres, loved, books, flex, owned, stop, lang, extra});
+  const profiles = {
+    [P("Олена")]: pr("Олена (@olena_k)", "Коли мова смачна, а герої живі настільки, що за ними сумуєш після останньої сторінки.", ["Сучасна проза","Українська література"], "Танці з кістками, Хіба ревуть воли", [{t:"Пентакль",a:"Марина та Сергій Дяченки",n:"тверда обкладинка"},{t:"Амадока",a:"Софія Андрухович",n:""}], "mix", "Солодка Даруся", "Любовні романи"),
+    [P("Марко")]: pr("Марку", "Великі ідеї й світи, які хочеться досліджувати. Люблю, коли книжка змушує думати ще тиждень.", ["Наукова фантастика","Фентезі"], "Ліва рука темряви, Соляріс, Дюна", [], "mix", "Сонячний вітер, Соляріс, Дюна (1–2)", "Жахи", "any"),
+    [P("Ірина")]: pr("Ірусі", "Несподіваність. Найкращі книжки я знаходила випадково.", ["Нонфікшн","Історія"], "", [], "free", "", "Трилери, кров", "uk", "Люблю гарно видані книжки"),
+    [P("Варвара")]: pr("Варварі", "Атмосфера епохи й довгі родинні історії, в які можна пірнути з головою.", ["Класика","Історичний роман"], "Гордість і упередження, Тесс із роду д'Ербервіллів", [], "mix", "Гордість і упередження, Тесс", "Нонфікшн"),
+    [P("Артем")]: pr("Артему", "Темна атмосфера, міфологія й світ, у який віриш.", ["Фентезі","Графічні романи й комікси"], "Відьмак, Книга Еміля, Володар перснів", [{t:"Мисливці на хмари",a:"",n:""}], "free", "Відьмак (усі), Книга Еміля", "Любовні романи")
+  };
+  const dl = new Date(); dl.setDate(dl.getDate() + ((8 - dl.getDay()) % 7 || 7)); dl.setHours(10,0,0,0);
+  const pad = n => String(n).padStart(2,"0");
+  const exclusions = [[P("Артем"),P("Варвара")]];
+  if (scenario === "drawn"){
+    profiles[P("Тарас")] = pr("Тарасу", "Коли не можу відкласти до ранку: напруга, загадка й розумні герої.", ["Детектив","Трилер"], "Шерлок Голмс, Дівчина з татуюванням дракона", [{t:"Сім смертей Евелін Гардкасл",a:"Стюарт Тертон",n:""}], "only", "Шерлок Голмс (усі)", "Жахи");
+    profiles[P("Олена М")] = pr("Олена (@olena_m)", "Чесність і тепло. Люблю книжки про людей, після яких хочеться жити уважніше.", ["Сучасна проза","Психологія"], "Ми ніколи не загубимося, Коротка історія тракторів по-українськи", [], "mix", "", "Фентезі", "any", "Можна вживану, я люблю книжки з історією");
+    const ids = participants.filter(p => profiles[p.id]).map(p => p.id);
+    return {
+      config: {participants, adminPin:"0000", status:"closed", deadline:"", rules:{budget:"500 грн ± 50 грн", event:"2 січня, зустріч клубу", note:RULES_NOTE}, exclusions},
+      profiles, pairs:{map:drawPairs(ids, exclusions), at:Date.now() - 36e5}, seen:{[P("Олена")]:Date.now() - 18e5, [P("Марко")]:Date.now() - 9e5}, scenario
+    };
+  }
+  return {
+    config: {participants, adminPin:"0000", status:"open", deadline:`${dl.getFullYear()}-${pad(dl.getMonth()+1)}-${pad(dl.getDate())}T10:00`, rules:{budget:"500 грн ± 50 грн", event:"2 січня, зустріч клубу", note:RULES_NOTE}, exclusions},
+    profiles, pairs:null, seen:{}, scenario:"open"
+  };
+}
+function demoStore(){
+  const read = () => ls.get(DEMO_KEY) || memDemo || (memDemo = demoSeed("drawn"), ls.set(DEMO_KEY, memDemo), memDemo);
+  const write = d => { memDemo = d; ls.set(DEMO_KEY, d); };
+  const clone = o => JSON.parse(JSON.stringify(o));
+  return {
+    demo:true,
+    async load(){ return clone(read()); },
+    async saveConfig(c){ const d = read(); d.config = c; write(d); },
+    async saveProfile(id,p){ const d = read(); d.profiles[id] = p; write(d); },
+    async savePairs(p){ const d = read(); d.pairs = p; d.seen = {}; write(d); },
+    async saveSeen(id,t){ const d = read(); d.seen[id] = t; write(d); },
+    reset(scenario){ memDemo = demoSeed(scenario); ls.set(DEMO_KEY, memDemo); },
+    scenario(){ return read().scenario; }
+  };
+}
+async function firebaseStore(cfg){
+  const V = "10.12.2";
+  const {initializeApp} = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+  const fs = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+  const {getAuth, signInAnonymously} = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
+  const app = initializeApp(cfg, "bookSanta");
+  await signInAnonymously(getAuth(app));
+  const db = fs.getFirestore(app);
+  const ref = id => fs.doc(db, COLLECTION, id);
+  return {
+    demo:false,
+    async load(){
+      const snap = await fs.getDocs(fs.collection(db, COLLECTION));
+      const out = {config:null, profiles:{}, pairs:null, seen:{}};
+      snap.forEach(d => {
+        const v = d.data(), id = d.id;
+        if (id === "config") out.config = v;
+        else if (id === "pairs") out.pairs = v.map ? v : null;
+        else if (id.startsWith("profile_")) out.profiles[id.slice(8)] = v;
+        else if (id.startsWith("seen_")) out.seen[id.slice(5)] = v.at;
+      });
+      return out;
+    },
+    saveConfig: c => fs.setDoc(ref("config"), c),
+    saveProfile: (id,p) => fs.setDoc(ref("profile_"+id), p),
+    async savePairs(p){
+      if (p) return fs.setDoc(ref("pairs"), p);
+      await fs.deleteDoc(ref("pairs"));
+      const snap = await fs.getDocs(fs.collection(db, COLLECTION));
+      await Promise.all(snap.docs.filter(d => d.id.startsWith("seen_")).map(d => fs.deleteDoc(d.ref)));
+    },
+    saveSeen: (id,t) => fs.setDoc(ref("seen_"+id), {at:t})
+  };
+}
+
+/* ===== Стан ===== */
+let store, S = {config:null, profiles:{}, pairs:null, seen:{}};
+let ui = {view:"loading", step:1, pid:null, admin:false, editing:false, draft:null, msg:null, modal:null, err:null};
+const SESSION = "bookSanta.session";
+const parts = () => S.config?.participants || [];
+const person = id => parts().find(p => p.id === id);
+const norm = n => String(n || "").trim().toLowerCase().replace(/\s+/g," ").replace(/[.]/g,"");
+const cleanNick = n => String(n || "").trim().replace(/^(https?:\/\/)?(t\.me\/|telegram\.me\/)/i,"").replace(/^@+/,"").replace(/[^\w.]/g,"");
+const nickOf = x => x?.nick ? "@" + x.nick : "";
+const twins = x => parts().some(p => p.id !== x.id && norm(p.name) === norm(x.name));
+const defaultSign = x => twins(x) && x.nick ? `${x.name} (@${x.nick})` : x.name;
+function nameProblem(name, nick, exceptId){
+  const others = parts().filter(p => p.id !== exceptId);
+  if (nick && others.some(p => norm(p.nick) === norm(nick))) return `Нік @${nick} уже є в іншого учасника.`;
+  const same = others.filter(p => norm(p.name) === norm(name));
+  if (!same.length) return "";
+  if (!nick) return `«${name}» уже є. Щоб плашки й підписи на подарунках не плутались, вкажи нік у Telegram.`;
+  const bare = same.find(p => !p.nick);
+  if (bare) return `Інша «${bare.name}» ще без ніка. Спершу додай нік їй (кнопка «Змінити»), а потім додавай цю.`;
+  return "";
+}
+const filled = id => !!S.profiles[id]?.submitted;
+function phase(){
+  const c = S.config;
+  if (!c) return "setup";
+  if (S.pairs?.map) return "drawn";
+  if (c.status === "closed") return "closed";
+  if (c.deadline && Date.now() > new Date(c.deadline).getTime()) return "closed";
+  return "open";
+}
+async function refresh(){ try { S = await store.load(); ui.err = null; } catch(e){ ui.err = "Не вдалося завантажити дані. Перевір інтернет і спробуй ще раз."; console.error(e); } }
+function saveSession(){ ls.set(SESSION, {pid:ui.pid, admin:ui.admin}); }
+async function run(fn, okMsg){
+  try { await fn(); await refresh(); ui.msg = okMsg ? {ok:true, text:okMsg} : null; }
+  catch(e){ console.error(e); ui.msg = {ok:false, text:"Не вдалося зберегти. Перевір інтернет і спробуй ще раз."}; }
+  render();
+}
+
+/* ===== Шматки інтерфейсу ===== */
+const ART = `<svg class="art" viewBox="0 0 220 182" aria-hidden="true"><rect x="30" y="138" width="160" height="28" rx="5" fill="#a99dcc"/><rect x="30" y="138" width="10" height="28" rx="3" fill="#8f82b8"/><rect x="177" y="142" width="9" height="20" rx="2" fill="#fffaf2"/><rect x="50" y="151" width="64" height="3" rx="1.5" fill="#fff" opacity=".6"/><rect x="42" y="110" width="146" height="28" rx="5" fill="#efb5ad"/><rect x="42" y="110" width="10" height="28" rx="3" fill="#d6968e"/><rect x="175" y="114" width="9" height="20" rx="2" fill="#fffaf2"/><rect x="62" y="123" width="58" height="3" rx="1.5" fill="#fff" opacity=".6"/><rect x="26" y="82" width="152" height="28" rx="5" fill="#b5cdb9"/><rect x="26" y="82" width="10" height="28" rx="3" fill="#93b39a"/><rect x="165" y="86" width="9" height="20" rx="2" fill="#fffaf2"/><rect x="46" y="95" width="60" height="3" rx="1.5" fill="#fff" opacity=".6"/><rect x="50" y="56" width="128" height="26" rx="5" fill="#f0d28f"/><rect x="50" y="56" width="10" height="26" rx="3" fill="#d9b465"/><rect x="165" y="60" width="9" height="18" rx="2" fill="#fffaf2"/><rect x="70" y="68" width="51" height="3" rx="1.5" fill="#fff" opacity=".6"/><path d="M150 138h13v42l-6.5-7-6.5 7z" fill="#f0a64a"/><rect x="104" y="56" width="11" height="26" fill="#e26d5c"/><path d="M109.5 56c-14-19-35-11-25 0 5 4 17 3 25 0zM109.5 56c14-19 35-11 25 0-5 4-17 3-25 0z" fill="#e26d5c"/><circle cx="109.5" cy="55" r="5.5" fill="#c9554a"/><g fill="#fff" opacity=".8"><circle cx="34" cy="26" r="3"/><circle cx="186" cy="34" r="2.5"/><circle cx="160" cy="14" r="2"/><circle cx="66" cy="44" r="2"/></g></svg>`;
+const snow = () => `<div class="snow">${Array.from({length:14},(_,i)=>`<i style="left:${(i*7.3+3)%100}%;animation-duration:${7+i%5*2}s;animation-delay:-${i*1.3}s;opacity:${.25+i%3*.2}"></i>`).join("")}</div>`;
+function band(title, sub, extra=""){
+  return `<header class="band">${snow()}<div class="in"><div><h1>${title}</h1>${sub?`<p>${sub}</p>`:""}${extra}</div>${ART}</div></header>`;
+}
+function ruleChips(){
+  const r = S.config?.rules || {}, c = S.config;
+  const list = [];
+  if (r.budget) list.push("Бюджет: " + esc(r.budget));
+  if (r.event) list.push("Дарування: " + esc(r.event));
+  if (c?.deadline && phase() === "open") list.push("Анкети до " + esc(fmtDate(c.deadline)));
+  return list.length ? `<div class="chips">${list.map(t=>`<span class="chip">${t}</span>`).join("")}</div>` : "";
+}
+function statusLine(){
+  const p = phase(), c = S.config;
+  if (p === "open") return c.deadline ? `Заповнюємо анкети побажань. Залишилось ${esc(left(c.deadline))}.` : "Заповнюємо анкети побажань.";
+  if (p === "closed") return "Анкети закрито. Скоро жеребкування.";
+  if (p === "drawn") return "Пари вже створено. Зайди під своїм ім'ям і подивись, кому даруєш.";
+  return "";
+}
+function demoBar(){
+  if (!store?.demo) return "";
+  const sc = store.scenario();
+  const pins = parts().map(x => `${esc(x.name)} <b>${esc(x.pin)}</b>`).join(" · ");
+  return `<div class="demo"><div><b>Демо-режим</b> — дані лише в цьому браузері. Адмін-PIN <b>0000</b>.</div>
+    <div class="row" style="justify-content:center;gap:8px"><span>Сценарій:</span><button data-act="scenario" data-s="open" aria-pressed="${sc==="open"}">Збір анкет</button><button data-act="scenario" data-s="drawn" aria-pressed="${sc==="drawn"}">Пари вже створено</button></div>
+    <details><summary>PIN-и учасників</summary><p style="margin:6px 0 0">${pins}</p></details></div>`;
+}
+function msgBox(){ return ui.msg ? `<div class="msg ${ui.msg.ok?"ok":"err"}" role="status">${esc(ui.msg.text)}</div>` : ""; }
+function profileView(p, santa){
+  if (!p) return `<p class="muted">Анкети немає.</p>`;
+  const out = [], books = (p.books || []).filter(b => b.t);
+  const f = FLEX[p.flex] || FLEX.mix;
+  const flexLine = books.length ? `<b>${esc(f[0])}</b> — ${esc(f[1].toLowerCase())}` : (santa ? "Немає — обирай у межах смаку" : "Немає — Санта обере в межах твого смаку");
+  if (!santa) out.push(["Підпис на подарунку", esc(p.signName)]);
+  if (p.good) out.push(["Що робить книжку хорошою", esc(p.good)]);
+  if (p.genres?.length) out.push(["Улюблені жанри", `<div class="tags">${p.genres.map(g=>`<span class="tag static">${esc(g)}</span>`).join("")}</div>`]);
+  if (p.loved) out.push(["Книжки, які сподобались", esc(p.loved)]);
+  if (books.length) out.push(["Список бажань", `<ol>${books.map(b=>`<li><b>${esc(b.t)}</b>${b.a?" — "+esc(b.a):""}${b.n?` <span class="muted">(${esc(b.n)})</span>`:""}</li>`).join("")}</ol>`]);
+  out.push([books.length ? "Як бути з цим списком" : "Список бажань", flexLine]);
+  if (p.owned) out.push(["Вже є (не дарувати)", esc(p.owned)]);
+  if (p.stop) out.push(["Не читає", esc(p.stop)]);
+  out.push(["Мова книжки", esc(LANGS[p.lang] || "")]);
+  if (p.extra) out.push(["Ще для Санти", esc(p.extra)]);
+  return `<dl class="pv">${out.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>`;
+}
+function modalHtml(){
+  const m = ui.modal; if (!m) return "";
+  return `<div class="modal" role="dialog" aria-modal="true"><div class="card"><h3>${esc(m.title)}</h3>${m.body||""}${m.input?`<input id="modalIn" value="${esc(m.input)}">`:""}<div class="row" style="margin-top:18px">${m.ok?`<button class="btn" data-act="modalOk">${esc(m.ok)}</button>`:""}<button class="btn ghost" data-act="modalCancel">${m.ok?"Скасувати":"Закрити"}</button></div></div></div>`;
+}
+function ask(title, body, ok, onOk, input){ ui.modal = {title, body, ok, onOk, input}; render(); setTimeout(()=>($("#modalIn")||$(".modal .btn"))?.focus(),0); }
+
+/* ===== Екрани ===== */
+const V = {};
+V.loading = () => `<main><p class="muted">Завантаження…</p></main>`;
+V.error = () => `<main><div class="msg err">${esc(ui.err)}</div><button class="btn" data-act="reload">Спробувати ще раз</button></main>`;
+V.setup = () => band("Нова гра", "Даних гри ще немає. Створи PIN адміністратора — з ним ти додаватимеш учасників і керуватимеш грою.") + `<main><form class="card" id="setupF" style="max-width:480px"><label class="f" for="setupPin">PIN адміністратора (4–6 цифр)</label><input id="setupPin" class="pin" inputmode="numeric" autocomplete="off" maxlength="6">${msgBox()}<p><button class="btn">Створити гру</button></p></form></main>`;
+
+V.home = () => {
+  const p = phase(), list = parts();
+  const done = list.filter(x => filled(x.id)).length;
+  const shelf = list.length ? `<div class="shelf">${list.map((x,i)=>{
+    const sub = p === "open" ? (filled(x.id) ? "анкета заповнена" : "чекаємо анкету") : p === "drawn" ? (S.pairs.map[x.id] ? "у грі" : "цього разу без гри") : (filled(x.id) ? "у грі" : "без анкети");
+    const [c,d] = COVERS[i%COVERS.length];
+    return `<button class="book" style="--c:${c};--d:${d}" data-act="pick" data-id="${esc(x.id)}"><span class="cover"><span><b>${esc(x.name)}</b>${x.nick?`<i class="nick">@${esc(x.nick)}</i>`:""}</span><small>${sub}</small></span><span class="pages"></span><span class="ribbon"></span></button>`;
+  }).join("")}</div>` : `<p class="muted">Учасників ще не додано. Адміністратор додасть імена в панелі керування.</p>`;
+  return band("Таємний книжковий Санта", statusLine(), ruleChips()) + `<main>
+    <h2>Обери себе</h2>
+    <p class="hint">Натисни на <b>своє</b> ім'я. Далі попросимо PIN, який тобі надіслали в особисті.</p>
+    ${shelf}
+    ${list.length && p === "open" ? `<p class="muted" style="margin-top:18px">Анкет заповнено: ${done} з ${list.length}</p>` : ""}
+  </main><footer><button class="link" data-act="adminLogin">Вхід для адміністратора</button></footer>`;
+};
+
+V.pin = () => {
+  const x = person(ui.pid); if (!x) return V.home();
+  return band(`Привіт, ${esc(x.name)}!`, (x.nick ? `@${esc(x.nick)} · ` : "") + "Введи свій PIN із чотирьох цифр.") + `<main><form class="card" id="pinF" style="max-width:420px">
+    <label class="f" for="pinIn">PIN</label><input id="pinIn" class="pin" inputmode="numeric" autocomplete="off" maxlength="4">
+    ${msgBox()}<div class="row" style="margin-top:16px"><button class="btn">Увійти</button><button type="button" class="btn ghost" data-act="home">Це не я</button></div>
+    <p class="sub" style="margin-top:14px">Загубив PIN? Напиши адміністратору гри.</p></form></main>`;
+};
+
+function blankDraft(x){ return {signName:defaultSign(x), good:"", genres:[], loved:"", books:[{t:"",a:"",n:""}], flex:"mix", owned:"", stop:"", lang:"uk", extra:""}; }
+function stepError(s){
+  const d = ui.draft, t = v => String(v ?? "").trim();
+  if (s === 1){
+    if (!t(d.good)) return ["Розкажи, що робить книжку для тебе хорошою: це найважливіше питання для Санти.", "good"];
+    if (!d.genres?.length && !t(d.loved)) return ["Обери хоча б один жанр або назви книжки, які тобі сподобались.", "loved"];
+  }
+  if (s === 3 && !t(d.signName)) return ["Вкажи, як підписати подарунок.", "signName"];
+  return null;
+}
+function formHtml(){
+  const d = ui.draft, s = ui.step || 1;
+  const prog = `<div class="prog" aria-label="Крок ${s} з 3">${STEPS.map((t,i)=>`<span class="${i+1===s?"on":i+1<s?"done":""}">${i+1}. ${t}</span>`).join("")}</div>`;
+  const ta = (id, label, help, extra="") => `<label class="f" for="${id}">${label}</label>${help?`<small>${help}</small>`:""}<textarea id="${id}" data-k="${id}"${extra}>${esc(d[id])}</textarea>`;
+  let body = "";
+  if (s === 1) body = `<h2>Ти як читач</h2><p class="sub">Цей крок допоможе Санті зрозуміти, яка ти людина, а не лише що купити.</p>
+    ${ta("good", "Що робить книжку для тебе хорошою? *", "Сюжет, мова, герої, атмосфера, ідеї? Згадай книжку, після якої ти довго не міг(ла) отямитися: чим вона тебе зачепила?", ' style="min-height:130px"')}
+    <label class="f">Жанри, які ти любиш</label><small>Обери скільки завгодно.</small>
+    <div class="tags">${GENRES.map(g=>`<button type="button" class="tag" data-act="genre" data-g="${esc(g)}" aria-pressed="${d.genres.includes(g)}">${esc(g)}</button>`).join("")}</div>
+    ${ta("loved", "Книжки, які тобі сподобались", "Улюблені або прочитані нещодавно. Так Санта зрозуміє, у який бік дивитися.")}
+    <p class="sub" style="margin-top:12px">* Обов'язкове питання. Ще треба вибрати хоча б жанри або назвати улюблені книжки.</p>`;
+  if (s === 2) body = `<h2>Твої побажання</h2><p class="sub">Необов'язковий крок. Є конкретні книжки на прикметі? Додай до п'яти. Хочеш сюрприз? Просто натисни «Далі».</p>
+    ${d.books.map((b,i)=>`<div class="bookrow"><input id="bt${i}" data-b="${i}" data-f="t" placeholder="Назва" value="${esc(b.t)}" aria-label="Назва книжки ${i+1}"><input id="ba${i}" data-b="${i}" data-f="a" placeholder="Автор" value="${esc(b.a)}" aria-label="Автор книжки ${i+1}"><button type="button" class="x" data-act="rmBook" data-i="${i}" aria-label="Прибрати книжку">✕</button><input id="bn${i}" class="note" data-b="${i}" data-f="n" placeholder="Примітка: видання, обкладинка (необов'язково)" value="${esc(b.n)}" aria-label="Примітка до книжки ${i+1}"></div>`).join("")}
+    ${d.books.length < 5 ? `<button type="button" class="btn ghost small" data-act="addBook">+ Ще книжка</button>` : ""}
+    <label class="f" style="margin-top:22px">Як Санті бути з цим списком?</label><small>Якщо список порожній, Санта просто обере щось у твоєму смаку.</small>
+    <div class="opts">${Object.entries(FLEX).map(([k,[t,sub]])=>`<button type="button" class="opt" data-act="flex" data-v="${k}" aria-pressed="${d.flex===k}"><b>${t}</b><span>${sub}</span></button>`).join("")}</div>`;
+  if (s === 3) body = `<h2>Щоб Санта не схибив</h2>
+    ${ta("owned", "Що в тебе вже є", "Книжки з твоїх жанрів і списку, які вже стоять на полиці, щоб не подарувати повтор. Рекомендуємо заповнити.")}
+    ${ta("stop", "Що ти точно не читаєш", "Жанри, теми чи автори, які тобі не підходять. Рекомендуємо заповнити.")}
+    <label class="f">Мова книжки</label>
+    <div class="tags">${Object.entries(LANGS).map(([k,t])=>`<button type="button" class="tag" data-act="lang" data-l="${k}" aria-pressed="${d.lang===k}">${t}</button>`).join("")}</div>
+    <label class="f" for="signName">Як підписати подарунок *</label><small>Так Санта підпише пакунок, щоб на зустрічі його отримав(ла) саме ти.</small>
+    <input id="signName" data-k="signName" value="${esc(d.signName)}">
+    ${ta("extra", "Ще щось для Санти", "Необов'язково: гарне видання, тверда обкладинка, можна вживану тощо.")}`;
+  const editing = S.profiles[ui.pid]?.submitted;
+  return `<form class="card" id="qf">${prog}${body}${msgBox()}
+    <div class="row" style="margin-top:22px">${s > 1 ? `<button type="button" class="btn ghost" data-act="back">← Назад</button>` : ""}<button class="btn">${s < 3 ? "Далі →" : "Зберегти анкету"}</button>${editing?`<button type="button" class="link" data-act="cancelEdit">Скасувати зміни</button>`:""}</div>
+  </form>`;
+}
+V.me = () => {
+  const x = person(ui.pid); if (!x) return V.home();
+  const p = phase(), prof = S.profiles[x.id];
+  const head = (sub) => band(`Привіт, ${esc(x.name)}!`, sub, ruleChips());
+  const tail = `<p><button class="link" data-act="logout">Вийти</button> <button class="link" data-act="home">На головну</button></p>`;
+  if (p === "open"){
+    const dl = S.config.deadline ? `Анкету можна змінювати до ${esc(fmtDate(S.config.deadline))}.` : "Анкету можна змінювати, доки адміністратор не закриє збір.";
+    if (prof?.submitted && !ui.editing) return head("Твою анкету збережено. " + dl) + `<main>${msgBox()}<div class="card"><h3>Твоя анкета</h3>${profileView(prof)}<p style="margin-top:20px"><button class="btn ghost" data-act="edit">Змінити анкету</button></p></div>${tail}</main>`;
+    const base = blankDraft(x), src = ui.draft || (prof ? JSON.parse(JSON.stringify(prof)) : {});
+    ui.draft = Object.fromEntries(Object.entries(base).map(([k,v]) => [k, Array.isArray(v) ? (Array.isArray(src[k]) ? src[k] : v) : (typeof src[k] === typeof v ? src[k] : v)]));
+    ui.draft.books = ui.draft.books.map(b => ({t:b?.t||"", a:b?.a||"", n:b?.n||""}));
+    if (!FLEX[ui.draft.flex]) ui.draft.flex = "mix";
+    if (!ui.draft.books?.length) ui.draft.books = [{t:"",a:"",n:""}];
+    return head("Розкажи своєму Санті, яку книжку ти хочеш. " + dl) + `<main>${formHtml()}${tail}</main>`;
+  }
+  if (p === "closed"){
+    if (prof?.submitted) return head("Анкети закрито — змінювати вже не можна. Чекаємо жеребкування.") + `<main><div class="card"><h3>Твоя анкета</h3>${profileView(prof)}</div>${tail}</main>`;
+    return head("Збір анкет завершився, а твоєї анкети немає, тому цього разу ти не береш участі в грі.") + `<main>${tail}</main>`;
+  }
+  const to = person(S.pairs.map[x.id]);
+  if (!to) return head("Цього разу ти не береш участі в грі: анкету не було заповнено вчасно.") + `<main>${tail}</main>`;
+  const tp = S.profiles[to.id];
+  return head("Жеребкування відбулося!") + `<main>
+    <section class="santa"><div>Ти — Таємний Санта для</div><div class="who">${esc(to.name)}</div>${to.nick?`<div style="margin:-10px 0 16px;font-weight:700;opacity:.85">@${esc(to.nick)}</div>`:""}
+      <div>Підпиши подарунок так:</div><p class="label" style="margin:8px 0 0">${esc(tp?.signName || to.name)}</p>
+      <p class="note">Свого імені на подарунку не пиши. Ніхто, крім тебе, не знає, кому ти даруєш.</p></section>
+    <div class="card"><h3>Побажання: ${esc(to.name)}</h3>${profileView(tp, true)}</div>
+    ${S.config.rules?.note ? `<div class="card"><h3>Правила</h3><p style="white-space:pre-wrap;margin:0">${esc(S.config.rules.note)}</p></div>` : ""}
+    ${tail}</main>`;
+};
+
+V.adminLogin = () => band("Адміністратор", "Введи PIN адміністратора.") + `<main><form class="card" id="adminF" style="max-width:420px"><label class="f" for="adminPin">PIN адміністратора</label><input id="adminPin" class="pin" inputmode="numeric" autocomplete="off" maxlength="6">${msgBox()}<div class="row" style="margin-top:16px"><button class="btn">Увійти</button><button type="button" class="btn ghost" data-act="home">Назад</button></div></form></main>`;
+
+V.admin = () => {
+  const p = phase(), c = S.config, list = parts();
+  const n = list.filter(x => filled(x.id)).length;
+  const stepNames = [["open","Анкети"],["closed","Закрито"],["drawn","Пари"]];
+  const idx = stepNames.findIndex(s => s[0] === p);
+  const steps = `<div class="steps">${stepNames.map(([k,t],i)=>`<span class="${i===idx?"on":i<idx?"done":""}">${i+1}. ${t}</span>`).join("")}</div>`;
+  let act = "";
+  if (p === "open") act = `<p>Анкети відкриті. Заповнено <b>${n} з ${list.length}</b>.${c.deadline?` Дедлайн: ${esc(fmtDate(c.deadline))}.`:" Дедлайн ще не встановлено."}</p><button class="btn" data-act="close">Закрити анкети зараз</button>`;
+  if (p === "closed"){
+    const out = list.filter(x => !filled(x.id)).map(x => esc(x.name));
+    act = `<p>Анкети закрито. У жеребкуванні братимуть участь <b>${n}</b> учасників${out.length?`. Без анкети, тому не в грі: ${out.join(", ")}`:""}.</p>
+    <div class="row"><button class="btn" data-act="drawAsk" ${n<3?"disabled":""}>Провести жеребкування</button><button class="btn ghost" data-act="reopen">Відкрити анкети знову</button></div>${n<3?`<p class="sub" style="margin-top:8px">Для жеребкування потрібно щонайменше 3 заповнені анкети.</p>`:""}`;
+  }
+  if (p === "drawn"){
+    const ids = Object.keys(S.pairs.map), seen = ids.filter(id => S.seen[id]).length;
+    act = `<p>Пари створено ${esc(new Date(S.pairs.at).toLocaleString("uk-UA",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}))}. У грі <b>${ids.length}</b> учасників. Подивилися, кому дарують: <b>${seen} з ${ids.length}</b>.</p>
+    <p class="sub">Хто кому дарує, тут не показано, щоб ти теж не знав свого Санту.</p>
+    <div class="row"><button class="btn ghost" data-act="revealAsk">Показати пари (аварійно)</button><button class="btn ghost" data-act="undrawAsk">Скасувати жеребкування</button></div>`;
+  }
+  const rows = list.map(x => {
+    const st = filled(x.id) ? `<span class="st y">заповнена</span>` : `<span class="st n">ще ні</span>`;
+    const seen = p === "drawn" && S.pairs.map[x.id] ? (S.seen[x.id] ? " · бачив(ла) пару" : " · ще не дивився(лась)") : "";
+    return `<tr><td><b>${esc(x.name)}</b>${x.nick?`<br><a href="https://t.me/${encodeURIComponent(x.nick)}" target="_blank" rel="noopener" class="sub" style="display:inline">@${esc(x.nick)}</a>`:""}</td><td>${st}<span class="sub" style="display:inline">${seen}</span></td><td><span class="mono">${esc(x.pin)}</span></td>
+      <td><div class="row"><button class="btn ghost small" data-act="copyMsg" data-id="${esc(x.id)}">Повідомлення з PIN</button><button class="btn ghost small" data-act="renameAsk" data-id="${esc(x.id)}">Змінити</button><button class="btn ghost small" data-act="pinAsk" data-id="${esc(x.id)}">Новий PIN</button>${p!=="drawn"?`<button class="btn ghost small" data-act="rmAsk" data-id="${esc(x.id)}">Видалити</button>`:""}</div></td></tr>`;
+  }).join("");
+  const r = c.rules || {};
+  const opts = list.map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("");
+  const ex = (c.exclusions || []).map(([a,b],i) => person(a) && person(b) ? `<li class="row" style="justify-content:space-between;padding:6px 0">${esc(person(a).name)} і ${esc(person(b).name)} не дарують одне одному <button class="btn ghost small" data-act="rmEx" data-i="${i}">Прибрати</button></li>` : "").join("");
+  return band("Панель адміністратора", "Керування грою: учасники, дедлайн, жеребкування.", steps) + `<main>${msgBox()}
+    <section class="card"><h2>Стан гри</h2>${act}</section>
+    <section class="card"><h2>Учасники</h2>
+      <p class="sub">Нік у Telegram показується під іменем на плашці, а тут стає посиланням на чат із людиною. Для тезок нік обов\'язковий. Кнопка «Повідомлення з PIN» копіює готовий текст із посиланням і PIN-ом, щоб надіслати людині в особисті.</p>
+      ${list.length?`<table class="stack"><thead><tr><th>Ім'я</th><th>Анкета</th><th>PIN</th><th>Дії</th></tr></thead><tbody>${rows}</tbody></table>`:`<p class="muted">Ще нікого немає.</p>`}
+      ${p!=="drawn"?`<form id="addF" class="row" style="margin-top:16px"><input id="newName" placeholder="Ім'я" style="flex:1 1 160px" aria-label="Ім'я нового учасника"><input id="newNick" placeholder="@нік у Telegram" style="flex:1 1 160px" aria-label="Нік у Telegram" autocomplete="off"><button class="btn">Додати</button></form>`:""}
+    </section>
+    <section class="card"><h2>Правила й дедлайн</h2><form id="rulesF">
+      <div class="grid2"><div><label class="f" for="dl">Дедлайн анкет</label><input type="datetime-local" id="dl" value="${esc(c.deadline||"")}"></div>
+      <div><label class="f" for="budget">Бюджет</label><input id="budget" value="${esc(r.budget||"")}" placeholder="Напр. 500 грн ± 50 грн"></div></div>
+      <label class="f" for="event">Коли й де дарування</label><input id="event" value="${esc(r.event||"")}" placeholder="Напр. 2 січня, зустріч клубу">
+      <label class="f" for="note">Правила для учасників</label><textarea id="note">${esc(r.note||"")}</textarea>
+      <p style="margin-top:14px"><button class="btn">Зберегти</button></p></form></section>
+    <section class="card"><h2>Обмеження пар</h2><p class="sub">Ці люди не випадуть одне одному в жодному напрямку.</p>
+      <ul style="list-style:none;padding:0;margin:0 0 10px">${ex || `<li class="muted">Обмежень немає.</li>`}</ul>
+      ${list.length>1 && p!=="drawn" ? `<form id="exF" class="row"><select id="exA" aria-label="Перший учасник" style="flex:1 1 150px">${opts}</select><select id="exB" aria-label="Другий учасник" style="flex:1 1 150px">${opts}</select><button class="btn ghost">Додати обмеження</button></form>` : ""}
+    </section>
+    <section class="card"><h2>PIN адміністратора</h2><form id="apF" class="row"><input id="newAdminPin" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="Новий PIN, 4–6 цифр" style="flex:1 1 200px" aria-label="Новий PIN адміністратора"><button class="btn ghost">Змінити</button></form></section>
+    <p><button class="btn ghost" data-act="refresh">Оновити дані</button> <button class="link" data-act="logout">Вийти з адмінки</button> <button class="link" data-act="home">На головну</button></p>
+  </main>`;
+};
+
+function render(){
+  let v = ui.view;
+  if (ui.err) v = "error";
+  else if (v !== "loading" && phase() === "setup") v = "setup";
+  else if (v === "admin" && !ui.admin) v = "adminLogin";
+  $("#app").innerHTML = demoBar() + (V[v] || V.home)() + modalHtml();
+  if (v === "me" && phase() === "drawn" && S.pairs.map[ui.pid] && !S.seen[ui.pid]){
+    S.seen[ui.pid] = Date.now();
+    store.saveSeen(ui.pid, S.seen[ui.pid]).catch(console.error);
+  }
+}
+async function go(view){ ui.view = view; ui.msg = null; ui.editing = false; if (view !== "me"){ ui.draft = null; ui.step = 1; } await refresh(); render(); scrollTo(0,0); }
+
+/* ===== Жеребкування ===== */
+function drawPairs(ids, exclusions){
+  const ex = new Set(exclusions.flatMap(([a,b]) => [a+"|"+b, b+"|"+a]));
+  for (let t = 0; t < 5000; t++){
+    const a = shuffle([...ids]);
+    if (a.every((g,i) => !ex.has(g+"|"+a[(i+1)%a.length]))){
+      const map = {}; a.forEach((g,i) => map[g] = a[(i+1)%a.length]); return map;
+    }
+  }
+  return null;
+}
+const adminMsg = x => {
+  const url = location.href.split("#")[0];
+  const dl = S.config.deadline ? ` Анкету треба заповнити до ${fmtDate(S.config.deadline)}.` : "";
+  return `Привіт, ${x.name}! Це Таємний книжковий Санта нашого клубу: ${url}\nНатисни своє ім'я й введи PIN: ${x.pin}\nPIN нікому не показуй.${dl}`;
+};
+
+/* ===== Дії ===== */
+const A = {
+  reload: () => { ui.err = null; go(ui.view === "error" ? "home" : ui.view); },
+  home: () => go("home"),
+  pick: el => { ui.pid = el.dataset.id; const s = ls.get(SESSION); go(s?.pid === ui.pid ? "me" : "pin"); },
+  logout: () => { ui.pid = null; ui.admin = false; ls.del(SESSION); go("home"); },
+  adminLogin: () => go(ui.admin ? "admin" : "adminLogin"),
+  scenario: el => { store.reset(el.dataset.s); ui.pid = null; ui.admin = false; ui.modal = null; ls.del(SESSION); go("home"); },
+  edit: () => { ui.editing = true; ui.draft = null; ui.step = 1; ui.msg = null; render(); },
+  cancelEdit: () => { ui.editing = false; ui.draft = null; ui.msg = null; render(); },
+  flex: el => { ui.draft.flex = el.dataset.v; render(); },
+  back: () => { ui.step = Math.max(1, (ui.step||1) - 1); ui.msg = null; render(); scrollTo(0,0); },
+  lang: el => { ui.draft.lang = el.dataset.l; render(); },
+  genre: el => { const g = el.dataset.g, a = ui.draft.genres; ui.draft.genres = a.includes(g) ? a.filter(x => x !== g) : [...a, g]; el.setAttribute("aria-pressed", ui.draft.genres.includes(g)); },
+  addBook: () => { ui.draft.books.push({t:"",a:"",n:""}); render(); $(`#bt${ui.draft.books.length-1}`)?.focus(); },
+  rmBook: el => { ui.draft.books.splice(+el.dataset.i, 1); if (!ui.draft.books.length) ui.draft.books.push({t:"",a:"",n:""}); render(); },
+  close: () => run(() => store.saveConfig({...S.config, status:"closed"}), "Анкети закрито."),
+  reopen: () => {
+    if (S.config.deadline && Date.now() > new Date(S.config.deadline)) { ui.msg = {ok:false, text:"Дедлайн уже минув. Спершу перенеси його в розділі «Правила й дедлайн» і збережи, тоді анкети відкриються."}; render(); return; }
+    run(() => store.saveConfig({...S.config, status:"open"}), "Анкети знову відкрито.");
+  },
+  drawAsk: () => {
+    const ids = parts().filter(x => filled(x.id)).map(x => x.id);
+    ask("Провести жеребкування?", `<p>Створимо пари для ${ids.length} учасників із заповненими анкетами. Після цього кожен побачить, кому дарує. Хто кому випав, тобі показано не буде.</p>`, "Провести", async () => {
+      await refresh();
+      const fresh = parts().filter(x => filled(x.id)).map(x => x.id);
+      const map = drawPairs(fresh, S.config.exclusions || []);
+      if (!map){ ui.msg = {ok:false, text:"Не вдалося скласти пари з такими обмеженнями. Прибери частину обмежень і спробуй ще раз."}; render(); return; }
+      run(() => store.savePairs({map, at:Date.now()}), "Готово! Пари створено. Можна писати в групу, що всі можуть дивитися, кому дарують.");
+    });
+  },
+  undrawAsk: () => ask("Скасувати жеребкування?", `<p>Усі пари буде видалено, а анкети знову стануть закритими. Потім можна провести жеребкування заново. Якщо хтось уже бачив свою пару, краще цього не робити.</p>`, "Скасувати пари", () => run(async () => { await store.savePairs(null); await store.saveConfig({...S.config, status:"closed"}); }, "Жеребкування скасовано.")),
+  revealAsk: () => ask("Показати всі пари?", `<p>Тоді ти знатимеш, хто твій Санта. Роби це лише в разі потреби, наприклад якщо хтось не прийде і треба знайти заміну.</p>`, "Показати", () => {
+    const rows = Object.entries(S.pairs.map).map(([g,r]) => `<li>${esc(person(g)?.name)} → ${esc(person(r)?.name)}</li>`).join("");
+    ui.modal = {title:"Пари", body:`<ol>${rows}</ol>`}; render();
+  }),
+  copyMsg: el => {
+    const x = person(el.dataset.id), text = adminMsg(x);
+    const fallback = () => ask(`Повідомлення для ${x.name}`, `<p class="sub">Скопіюй текст вручну:</p><textarea readonly style="min-height:140px" onfocus="this.select()">${esc(text)}</textarea>`);
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(() => { ui.msg = {ok:true, text:`Повідомлення для ${x.name} скопійовано. Встав його в особисті.`}; render(); }, fallback);
+    else fallback();
+  },
+  renameAsk: el => { const x = person(el.dataset.id); ask("Змінити учасника", `<label class="f" for="nickIn">Нік у Telegram</label><input id="nickIn" value="${esc(x.nick ? "@" + x.nick : "")}" placeholder="@нік" autocomplete="off"><label class="f" for="modalIn">Ім'я</label>`, "Зберегти", () => {
+    const name = $("#modalIn").value.trim(), nick = cleanNick($("#nickIn").value); if (!name) return;
+    const prob = nameProblem(name, nick, x.id);
+    if (prob){ ui.msg = {ok:false, text:prob}; render(); scrollTo(0,0); return; }
+    run(() => store.saveConfig({...S.config, participants: parts().map(p => p.id === x.id ? {...p, name, nick} : p)}), "Збережено.");
+  }, x.name); },
+  pinAsk: el => { const x = person(el.dataset.id); ask(`Новий PIN для ${x.name}?`, `<p>Старий PIN перестане працювати. Новий треба буде надіслати людині.</p>`, "Згенерувати", () => {
+    const pin = genPin(parts().map(p => p.pin));
+    run(() => store.saveConfig({...S.config, participants: parts().map(p => p.id === x.id ? {...p, pin} : p)}), `Новий PIN для ${x.name}: ${pin}`);
+  }); },
+  rmAsk: el => { const x = person(el.dataset.id); ask(`Видалити ${x.name}?`, `<p>Учасник зникне з головного екрана, а його анкета не братиме участі в грі.</p>`, "Видалити", () =>
+    run(() => store.saveConfig({...S.config, participants: parts().filter(p => p.id !== x.id), exclusions:(S.config.exclusions||[]).filter(e => !e.includes(x.id))}), `${x.name} видалено.`)); },
+  rmEx: el => { const ex = [...(S.config.exclusions||[])]; ex.splice(+el.dataset.i, 1); run(() => store.saveConfig({...S.config, exclusions:ex}), "Обмеження прибрано."); },
+  refresh: () => go(ui.view),
+  modalOk: () => { const f = ui.modal.onOk; ui.modal = null; f ? f() : render(); },
+  modalCancel: () => { ui.modal = null; render(); }
+};
+const F = {
+  setupF: () => {
+    const pin = $("#setupPin").value.trim();
+    if (!/^\d{4,6}$/.test(pin)){ ui.msg = {ok:false, text:"PIN має складатися з 4–6 цифр."}; render(); return; }
+    ui.admin = true; saveSession(); ui.view = "admin";
+    run(() => store.saveConfig({participants:[], adminPin:pin, status:"open", deadline:"", rules:{budget:"", event:"", note:RULES_NOTE}, exclusions:[]}), "Гру створено. Додай учасників і встанови дедлайн.");
+  },
+  pinF: () => {
+    const x = person(ui.pid);
+    if ($("#pinIn").value.trim() === x.pin){ saveSession(); go("me"); }
+    else { ui.msg = {ok:false, text:"PIN не підходить. Перевір повідомлення від адміністратора."}; render(); $("#pinIn")?.focus(); }
+  },
+  adminF: () => {
+    if ($("#adminPin").value.trim() === S.config.adminPin){ ui.admin = true; saveSession(); go("admin"); }
+    else { ui.msg = {ok:false, text:"Неправильний PIN адміністратора."}; render(); }
+  },
+  qf: async () => {
+    const d = ui.draft, step = ui.step || 1;
+    if (phase() !== "open"){ await refresh(); ui.msg = {ok:false, text:"Анкети вже закрито, змінити не вийде."}; render(); return; }
+    const showErr = ([text, field]) => {
+      ui.msg = null; render();
+      const el = $("#" + field);
+      if (!el){ ui.msg = {ok:false, text}; render(); return; }
+      el.classList.add("bad");
+      el.insertAdjacentHTML("afterend", `<div class="msg err" role="alert">${esc(text)}</div>`);
+      el.scrollIntoView({block:"center"}); el.focus({preventScroll:true});
+    };
+    const err = stepError(step);
+    if (err) return showErr(err);
+    if (step < 3){ ui.step = step + 1; ui.msg = null; render(); scrollTo(0,0); return; }
+    for (const s of [1,3]){ const e = stepError(s); if (e){ ui.step = s; return showErr(e); } }
+    const clean = {...d, books: d.books.filter(b => b.t.trim()).map(b => ({t:b.t.trim(), a:b.a.trim(), n:b.n.trim()})), submitted:true, updatedAt:Date.now()};
+    ui.editing = false; ui.draft = null; ui.step = 1;
+    await run(() => store.saveProfile(ui.pid, clean), "Анкету збережено! Дякуємо.");
+    scrollTo(0,0);
+  },
+  addF: () => {
+    const name = $("#newName").value.trim(), nick = cleanNick($("#newNick").value); if (!name) return;
+    const prob = nameProblem(name, nick);
+    if (prob){ ui.msg = {ok:false, text:prob}; render(); $("#newName").value = name; $("#newNick").value = nick ? "@" + nick : ""; $(nick ? "#newName" : "#newNick").classList.add("bad"); $(nick ? "#newName" : "#newNick").focus(); return; }
+    const pin = genPin(parts().map(p => p.pin));
+    run(() => store.saveConfig({...S.config, participants:[...parts(), {id:uid(), name, nick, pin}]}), `${name}${nick ? " (@" + nick + ")" : ""} додано, PIN ${pin}.`);
+  },
+  rulesF: () => {
+    const deadline = $("#dl").value;
+    const c = {...S.config, deadline, rules:{budget:$("#budget").value.trim(), event:$("#event").value.trim(), note:$("#note").value.trim()}};
+    if (deadline !== S.config.deadline && deadline && new Date(deadline) > Date.now() && c.status === "closed" && !S.pairs?.map) c.status = "open";
+    run(() => store.saveConfig(c), "Збережено.");
+  },
+  exF: () => {
+    const a = $("#exA").value, b = $("#exB").value;
+    if (a === b){ ui.msg = {ok:false, text:"Обери двох різних людей."}; render(); return; }
+    const ex = S.config.exclusions || [];
+    if (ex.some(e => e.includes(a) && e.includes(b))) return;
+    run(() => store.saveConfig({...S.config, exclusions:[...ex, [a,b]]}), "Обмеження додано.");
+  },
+  apF: () => {
+    const pin = $("#newAdminPin").value.trim();
+    if (!/^\d{4,6}$/.test(pin)){ ui.msg = {ok:false, text:"PIN має складатися з 4–6 цифр."}; render(); return; }
+    run(() => store.saveConfig({...S.config, adminPin:pin}), "PIN адміністратора змінено.");
+  }
+};
+
+document.addEventListener("click", e => { const el = e.target.closest("[data-act]"); if (el && A[el.dataset.act]){ e.preventDefault(); A[el.dataset.act](el); } });
+document.addEventListener("submit", e => { e.preventDefault(); F[e.target.id]?.(); });
+document.addEventListener("input", e => {
+  const t = e.target, d = ui.draft; if (!d || !t.closest("#qf")) return;
+  t.classList.remove("bad");
+  if (t.dataset.k) d[t.dataset.k] = t.value;
+  if (t.dataset.b) d.books[+t.dataset.b][t.dataset.f] = t.value;
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && ui.modal){ ui.modal = null; render(); } });
+setInterval(() => { if (ui.view === "home" && !ui.modal) render(); }, 60000);
+
+/* ===== Старт ===== */
+async function start(saved){
+  try { store = FIREBASE_CONFIG && !DEMO ? await firebaseStore(FIREBASE_CONFIG) : demoStore(); }
+  catch(e){ console.error(e); ui.err = "Не вдалося підключитися до бази даних."; render(); return; }
+  const s = ls.get(SESSION) || {};
+  ui.pid = saved?.pid ?? s.pid ?? null; ui.admin = saved?.admin ?? !!s.admin;
+  ui.draft = saved?.draft ?? null; ui.step = saved?.step ?? 1;
+  await refresh();
+  if (ui.pid && !person(ui.pid)) ui.pid = null;
+  ui.view = saved?.view || (ui.admin ? "admin" : ui.pid ? "me" : "home");
+  if (ui.view === "pin" && !ui.pid) ui.view = "home";
+  render();
+}
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({view:ui.view, pid:ui.pid, admin:ui.admin, draft:ui.draft, step:ui.step}));
+hot?.ready ? hot.ready(start) : start(hot?.data ?? null);
+}
+</script>
+</body>
+</html>
