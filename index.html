@@ -43,10 +43,10 @@ main{max-width:1080px;margin:auto;padding:28px 20px 48px}
 .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:26px 18px}
 .book{position:relative;border:0;background:none;padding:0 0 16px;text-align:left;transition:transform .15s}
 .book:hover{transform:translateY(-4px)}
-.cover{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:space-between;min-height:160px;padding:18px 14px 16px 26px;background:var(--c);color:#2f2a38;border-radius:6px 14px 14px 6px}
+.cover{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:space-between;min-height:160px;padding:18px 10px 16px 22px;background:var(--c);color:#2f2a38;border-radius:6px 14px 14px 6px}
 .cover::before{content:"";position:absolute;left:0;top:0;bottom:0;width:12px;background:var(--d);border-radius:6px 0 0 6px}
-.cover::after{content:"";position:absolute;left:24px;right:14px;top:12px;height:2px;background:rgba(255,255,255,.6);border-radius:2px}
-.cover b{font:700 20px/1.2 var(--hfont);overflow-wrap:anywhere}
+.cover::after{content:"";position:absolute;left:22px;right:10px;top:12px;height:2px;background:rgba(255,255,255,.6);border-radius:2px}
+.cover b{font:700 19px/1.2 var(--hfont);overflow-wrap:break-word;letter-spacing:-.01em}
 .cover small{font-size:13px;font-weight:700;opacity:.7}
 .nick{display:block;font-style:normal;font-size:13px;font-weight:700;opacity:.75;margin-top:4px;overflow-wrap:anywhere}
 .pages{position:absolute;left:5px;right:3px;bottom:5px;height:18px;background:repeating-linear-gradient(#fffdf8 0 2px,#e4dace 2px 3px);border:3px solid var(--d);border-top:0;border-radius:0 0 10px 6px}
