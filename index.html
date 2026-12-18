@@ -2,8 +2,16 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Таємний книжковий Санта</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#2e5b4f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Книжковий Санта">
 <meta name="claude:search" content="Застосунок для гри «Таємний книжковий Санта» в книжковому клубі. Учасники обирають своє ім'я, входять за PIN, заповнюють покрокову анкету читача й книжкових побажань, а після жеребкування бачать, кому дарують книжку. Адміністратор керує дедлайном, учасниками й жеребкуванням. Затишний зимовий стиль: ялинково-синя шапка й пастельні книжки із закладками.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&family=Nunito:wght@400;600;700;800&display=swap">
@@ -22,11 +30,11 @@ button{cursor:pointer}
 </head>
 <body>
 <style>
-.demo{background:#f2c14e;color:#2a2105;font-size:14px;padding:8px 16px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}
+.demo{background:#f2c14e;color:#2a2105;font-size:14px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}
 .demo button{background:transparent;color:#2a2105;border:1.5px solid #2a2105;border-radius:6px;padding:4px 10px;font-weight:700;min-height:36px}
 .demo button[aria-pressed=true]{background:#2a2105;color:#f2c14e}.demo summary{cursor:pointer;font-weight:700}
 .band{background:var(--hero);color:var(--hero-ink);position:relative;overflow:hidden;border-radius:0 0 32px 32px}
-.band .in{max-width:1080px;margin:auto;padding:30px 20px 34px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;position:relative}
+.band .in{max-width:1080px;margin:auto;padding:calc(30px + env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 34px max(20px, env(safe-area-inset-left));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;position:relative}
 .band p{margin:0;color:rgba(255,255,255,.86);max-width:60ch;font-weight:600}
 .band svg.art{width:clamp(130px,24vw,220px);height:auto}
 @media(max-width:560px){.band .in{grid-template-columns:1fr}.band svg.art{display:none}}
@@ -52,7 +60,7 @@ main{max-width:1080px;margin:auto;padding:28px 20px 48px}
 .pages{position:absolute;left:5px;right:3px;bottom:5px;height:18px;background:repeating-linear-gradient(#fffdf8 0 2px,#e4dace 2px 3px);border:3px solid var(--d);border-top:0;border-radius:0 0 10px 6px}
 .ribbon{position:absolute;z-index:2;right:22px;bottom:-4px;width:14px;height:32px;background:#f0a64a;clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)}
 .muted{color:var(--muted)}
-footer{text-align:center;padding:0 20px 40px}
+footer{text-align:center;padding:0 20px calc(40px + env(safe-area-inset-bottom))}
 .link{background:none;border:0;color:var(--muted);text-decoration:underline;min-height:44px;padding:0 8px;font-weight:600}
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;margin-bottom:20px;position:relative}
 .btn{background:var(--acc);color:#fff;border:0;border-radius:999px;padding:10px 22px;font-weight:800;min-height:44px}
