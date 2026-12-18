@@ -200,14 +200,14 @@ async function firebaseStore(cfg){
       const out = {config:null, profiles:{}, pairs:null, seen:{}};
       snap.forEach(d => {
         const v = d.data(), id = d.id;
-        if (id === "config") out.config = v;
+        if (id === "config") out.config = {...v, exclusions:(v.exclusions || []).map(e => Array.isArray(e) ? e : [e.a, e.b])};
         else if (id === "pairs") out.pairs = v.map ? v : null;
         else if (id.startsWith("profile_")) out.profiles[id.slice(8)] = v;
         else if (id.startsWith("seen_")) out.seen[id.slice(5)] = v.at;
       });
       return out;
     },
-    saveConfig: c => fs.setDoc(ref("config"), c),
+    saveConfig: c => fs.setDoc(ref("config"), {...c, exclusions:(c.exclusions || []).map(([a,b]) => ({a, b}))}),
     saveProfile: (id,p) => fs.setDoc(ref("profile_"+id), p),
     async savePairs(p){
       if (p) return fs.setDoc(ref("pairs"), p);
