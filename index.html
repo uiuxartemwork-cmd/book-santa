@@ -488,7 +488,7 @@ function drawPairs(ids, exclusions){
   return null;
 }
 const adminMsg = x => {
-  const url = location.href.split("#")[0];
+  const url = location.origin + location.pathname;
   const dl = S.config.deadline ? ` Анкету треба заповнити до ${fmtDate(S.config.deadline)}.` : "";
   return `Привіт, ${x.name}! Це Таємний книжковий Санта нашого клубу: ${url}\nНатисни своє ім'я й введи PIN: ${x.pin}\nPIN нікому не показуй.${dl}`;
 };
